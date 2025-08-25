@@ -35,7 +35,8 @@ php yii gii/controller --controllerClass=app\\controllers\\YourController
 ```
 
 ## 環境設定
-Yii 使用 `config/db.php` 而非 `.env`：
+
+### 方式一：直接在 config/db.php 設定（不安全）
 ```php
 return [
     'class' => 'yii\db\Connection',
@@ -45,6 +46,49 @@ return [
     'charset' => 'utf8',
 ];
 ```
+
+### 方式二：使用環境變數（推薦）
+
+#### 步驟 1: 安裝 dotenv 套件
+```bash
+composer require vlucas/phpdotenv
+```
+
+#### 步驟 2: 修改入口檔案載入 .env
+在 `web/index.php` 和 `yii` 檔案中添加：
+```php
+require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../vendor/yiisoft/yii2/Yii.php';
+
+// Load environment variables
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv->load();
+```
+
+#### 步驟 3: 修改 config/db.php 使用環境變數
+```php
+return [
+    'class' => 'yii\db\Connection',
+    'dsn' => 'mysql:host=' . $_ENV['DB_HOST'] . ';dbname=' . $_ENV['DB_DATABASE'],
+    'username' => $_ENV['DB_USERNAME'],
+    'password' => $_ENV['DB_PASSWORD'],
+    'charset' => 'utf8',
+];
+```
+
+#### 步驟 4: 建立 .env 檔案
+```env
+DB_HOST=127.0.0.1:3306
+DB_DATABASE=yii2basic
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+#### 步驟 5: 安全設定
+- 將 `.env` 加入 `.gitignore`
+- 建立 `.env.example` 作為範例檔案
+
+**注意**: dotenv 載入後可用 `$_ENV['變數名']` 或 `getenv('變數名')` 讀取
 
 注意：需要先確認 Gii 模組已啟用（在 `config/web.php` 中）才能使用生成指令。
 
